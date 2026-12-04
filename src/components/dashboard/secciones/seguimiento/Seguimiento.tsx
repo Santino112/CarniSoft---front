@@ -373,7 +373,7 @@ const Seguimiento = ({ }) => {
           </Typography>
         </Box>
       </Box>
-      <Stack flexDirection={{ xs: 'column', sm: 'column', md: 'row' }} gap={2} sx={{ mb: 3, width: '100%' }}>
+      <Stack flexDirection={{ xs: 'column', sm: 'column', md: 'column', lg: 'column', xl: 'row' }} gap={2} sx={{ mb: 2, width: '100%' }}>
         <Paper
           variant="outlined"
           sx={{
@@ -387,7 +387,7 @@ const Seguimiento = ({ }) => {
             overflow: 'hidden',
           }}
         >
-          <TableContainer sx={{ maxHeight: 330, minHeight: 120 }}>
+          <TableContainer sx={{ maxHeight: 405, minHeight: 160 }}>
             <Table stickyHeader aria-label="tabla de seguimiento de cortes">
               <TableHead>
                 <TableRow>
@@ -495,7 +495,7 @@ const Seguimiento = ({ }) => {
           </TableContainer>
         </Paper>
         <BoxTitutloDatosSeguimiento isMobile={true} />
-        <Box display="flex" gap={1.5} flexWrap="wrap" sx={{ width: '100%', minWidth: 0 }}>
+        <Box display="flex" gap={1} flexWrap="wrap">
           <Stack flexDirection={'row'} gap={1.5} sx={{ width: '100%', minWidth: 0 }}>
             <Paper
               variant="outlined"
