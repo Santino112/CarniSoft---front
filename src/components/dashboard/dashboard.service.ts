@@ -1,7 +1,6 @@
 import axios from 'axios';
 import { api } from '../../api/httpClient';
 import type { CortesNuevos } from './types';
-import { success } from 'zod';
 
 //TODO: Servicios de la sección de DESPOSTE de la página. 
 export const nuevaResService = async (proveedor: string, fechaCompra: string, pesoTotal: number, precioKg: number, userId: string) => {
