@@ -58,3 +58,19 @@ export const registerUsuario = async (nombre: string, email: string, password: s
     }
 };
 
+///////////////////////////////////////////////////////////////////////////
+
+
+//TODO: Login / register con google
+
+export const authGoogle = async () => {
+    const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: window.location.origin },
+    });
+
+    if (error) {
+        return { success: false, message: error.message};
+    }
+    return { success: true, message: 'Redirigiendo a google...' };
+};

@@ -35,8 +35,25 @@ export interface ResHistorial {
 };
 
 export interface Venta {
-  id: number, 
+  id: number,
   kg_vendido: number,
   precio_por_kg: number,
   fecha_venta: string
 };
+
+export interface TopCorte {
+  nombre: string;
+  kg: number;
+  ingreso: number;
+  ganancia: number;
+}
+
+export interface Estadisticas {
+  resumen: { ingresoTotal: number; kgVendidos: number; cantidadReses: number };
+  gananciaPorRes: { proveedor: string; fecha: string; ganancia: number }[];
+  gananciaPorProveedor: { proveedor: string, ganancia: number }[];
+  ingresosPorMes: { mes: string; total: number }[];
+  ingresosPorDia: { dia: string; total: number }[];
+  topCortes: TopCorte[];
+  mermaPorProveedor: { proveedor: string; mermaPct: number }[];
+}

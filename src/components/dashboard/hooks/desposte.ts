@@ -4,13 +4,13 @@ import { useSnackbar } from "../../../context/SnackbarContext";
 import type { CortesNuevos } from "../types";
 
 export const useGuardarDesposte = () => {
-    const [loadingDesposte, setLoadingDesposte] = useState(false)
+    const [loadingDesposte, setLoadingDesposte] = useState(false);
     const { showSnackbar } = useSnackbar();
 
-    const guardarDesposte = async (res_id: string, cortes: CortesNuevos[]) => {
+    const guardarDesposte = async (res_id: string, cortes: CortesNuevos[], merma_kg: number) => {
         setLoadingDesposte(true);
 
-        const resultado = await guardarDesposteService(res_id, cortes)
+        const resultado = await guardarDesposteService(res_id, cortes, merma_kg)
 
         if (!resultado.success) {
             showSnackbar(resultado.message, 'error');
@@ -21,7 +21,7 @@ export const useGuardarDesposte = () => {
         setLoadingDesposte(false);
         showSnackbar(resultado.message, 'success');
         return true;
-    }
+    };
 
     return { guardarDesposte, loadingDesposte }
 };

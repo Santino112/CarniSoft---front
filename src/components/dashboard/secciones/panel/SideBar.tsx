@@ -1,9 +1,12 @@
 import { useState } from 'react';
+import React from 'react';
 import Desposte from "../desposte/Desposte";
 import MenuUsuario from '../menu/Menu';
 import Inicio from "../inicio/Inicio";
 import NuevaRes from "../nuevasCarnes/NuevaRes";
 import Seguimiento from '../seguimiento/Seguimiento';
+import Chat from '../chat/Chat';
+import Estadisticas from '../estadisticas/estadisticas';
 import AppBar from '@mui/material/AppBar';
 import Box from '@mui/material/Box';
 import CssBaseline from '@mui/material/CssBaseline';
@@ -46,122 +49,157 @@ function ResponsiveDrawer() {
     };
 
     const drawer = (
-        <Box sx={{
-            display: 'flex',
-            flexDirection: 'column',
-            height: 'var(--app-height)',
-            border: 'none',
-            backgroundColor: "#ef444410",
-            backgroundImage: 'radial-gradient(ellipse at bottom left, #ef444409)'
-        }}>
-            <Toolbar sx={{
-                display: "flex",
-                justifyContent: "flex-start",
-                flexShrink: 0,
-                border: 'none'
-            }}>
-                <Typography variant="h5" noWrap component="div" sx={{
-                    position: "relative",
-                    right: { xs: -5, sm: 3, md: 5, lg: 5, xl: 4 },
-                    mr: "auto",
-                    fontWeight: 'bold',
-                    backgroundImage: 'linear-gradient(90deg, #ff0101 0%, #ffffff 100%)',
-                    backgroundClip: 'text',
-                    WebkitBackgroundClip: 'text',
-                    color: 'transparent',
-                }}>
+        <Box
+            sx={{
+                display: 'flex',
+                flexDirection: 'column',
+                height: 'var(--app-height)',
+                backgroundColor: '#141414',
+                backgroundImage: 'radial-gradient(ellipse at top left, #ef44441b, transparent 100%)',
+                borderRight: '1px solid rgba(255,255,255,0.08)',
+            }}
+        >
+            <Toolbar
+                sx={{
+                    display: 'flex',
+                    justifyContent: 'flex-start',
+                    alignItems: 'center',
+                    px: { xs: 2, sm: 2.5 },
+                    py: 1.5,
+                    flexShrink: 0,
+                    borderBottom: '1px solid rgba(255,255,255,0.06)',
+                }}
+            >
+                <Typography
+                    variant="h5"
+                    noWrap
+                    component="div"
+                    sx={{
+                        fontWeight: 800,
+                        letterSpacing: '-0.02em',
+                        backgroundImage: 'linear-gradient(90deg, #ff1e1e 0%, #ffffff 100%)',
+                        backgroundClip: 'text',
+                        WebkitBackgroundClip: 'text',
+                        color: 'transparent',
+                    }}
+                >
                     CarniSoft
                 </Typography>
             </Toolbar>
+
             <Box
                 sx={{
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "flex-start",
-                    overflowY: "auto",
-                    maxHeight: "320px",
-                    width: "100%",
-                    minHeight: "250px",
-                    p: 1,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'stretch',
+                    overflowY: 'auto',
+                    width: '100%',
+                    minWidth: 0,
+                    px: 1.5,
+                    py: 2,
+                    gap: 1,
                 }}
             >
-                <Button variant='contained' startIcon={<HomeRoundedIcon fontSize='medium' />} fullWidth onClick={() => setPaginaActiva("inicio")} sx={{
-                    display: { xs: 'none', sm: 'flex' },
-                    justifyContent: "flex-start",
-                    backgroundColor: paginaActiva === 'inicio' ? '#454546' : 'transparent',
-                    boxShadow: 2,
-                    color: '#ffffff',
-                    borderRadius: 3,
-                    textTransform: 'none',
-                    fontSize: '1rem',
-                    mb: 2,
-                    "&:hover": {
-                        backgroundColor: "#454546",
-                    }
-                }}>Inicio</Button>
-                <Button variant='contained' startIcon={<ContentCutRoundedIcon fontSize='small' />} fullWidth onClick={() => setPaginaActiva("desposte")} sx={{
-                    display: { xs: 'none', sm: 'flex' },
-                    justifyContent: "flex-start",
-                    backgroundColor: paginaActiva === 'desposte' ? '#454546' : 'transparent',
-                    boxShadow: 2,
-                    color: '#ffffff',
-                    borderRadius: 3,
-                    textTransform: 'none',
-                    fontSize: '1rem',
-                    mb: 2,
-                    "&:hover": {
-                        backgroundColor: "#454546",
-                    }
-                }}>Desposte de la res</Button>
-                <Button variant='contained' startIcon={<TrackChangesRoundedIcon fontSize='small' />} fullWidth onClick={() => setPaginaActiva("seguimiento")} sx={{
-                    display: { xs: 'none', sm: 'flex' },
-                    justifyContent: "flex-start",
-                    backgroundColor: paginaActiva === 'seguimiento' ? '#454546' : 'transparent',
-                    boxShadow: 2,
-                    color: '#ffffff',
-                    borderRadius: 3,
-                    textTransform: 'none',
-                    fontSize: '1rem',
-                    mb: 2,
-                    "&:hover": {
-                        backgroundColor: "#454546",
-                    }
-                }}>Seguimiento y control</Button>
-                <Button variant='contained' startIcon={<ForumRoundedIcon fontSize='small' />} disabled fullWidth sx={{
-                    justifyContent: "flex-start",
-                    backgroundColor: 'transparent',
-                    color: '#ffffff',
-                    mt: { xs: 1, sm: 0 },
-                    borderRadius: 3,
-                    textTransform: 'none',
-                    fontSize: '1rem',
-                    mb: 2,
-                    "&:hover": {
-                        backgroundColor: "#ffffff",
-                        boxShadow: `0 0 10px #ffffff`,
-                        color: '#000000'
-                    }
-                }}>Chat con IA</Button>
-                <Button variant='contained' startIcon={<AssessmentRoundedIcon fontSize='small' />} disabled fullWidth sx={{
-                    justifyContent: "flex-start",
-                    backgroundColor: 'transparent',
-                    color: '#ffffff',
-                    borderRadius: 3,
-                    textTransform: 'none',
-                    fontSize: '1rem',
-                    "&:hover": {
-                        backgroundColor: "#ffffff",
-                        boxShadow: `0 0 10px #ffffff`,
-                        color: '#000000'
-                    }
-                }}>Estadisticas</Button>
+                {[
+                    {
+                        key: 'inicio',
+                        label: 'Inicio',
+                        icon: <HomeRoundedIcon fontSize="medium" />,
+                        accent: '#90caf9',
+                        mobileOnlyHidden: true,
+                    },
+                    {
+                        key: 'desposte',
+                        label: 'Desposte de la res',
+                        icon: <ContentCutRoundedIcon fontSize="medium" />,
+                        accent: '#ff8a80',
+                        mobileOnlyHidden: true,
+                    },
+                    {
+                        key: 'seguimiento',
+                        label: 'Seguimiento y control',
+                        icon: <TrackChangesRoundedIcon fontSize="medium" />,
+                        accent: '#80cbc4',
+                        mobileOnlyHidden: true,
+                    },
+                    {
+                        key: 'chat',
+                        label: 'Chat con IA',
+                        icon: <ForumRoundedIcon fontSize="medium" />,
+                        accent: '#ce93d8',
+                        mobileOnlyHidden: false,
+                    },
+                    {
+                        key: 'estadisticas',
+                        label: 'Estadisticas',
+                        icon: <AssessmentRoundedIcon fontSize="medium" />,
+                        accent: '#a5d6a7',
+                        mobileOnlyHidden: false,
+                    },
+                ].map((item) => {
+                    const activa = paginaActiva === item.key;
+
+                    return (
+                        <Button
+                            key={item.key}
+                            variant="contained"
+                            startIcon={React.cloneElement(item.icon, {
+                                sx: {
+                                    color: activa ? '#ff6b6b' : item.accent,
+                                    transition: 'color 0.2s ease, transform 0.2s ease',
+                                },
+                            })}
+                            fullWidth
+                            onClick={() => setPaginaActiva(item.key)}
+                            sx={{
+                                display: item.mobileOnlyHidden ? { xs: 'none', sm: 'flex' } : 'flex',
+                                justifyContent: 'flex-start',
+                                px: 1.75,
+                                py: 1.15,
+                                backgroundColor: activa ? 'rgba(239, 68, 68, 0.14)' : 'transparent',
+                                backgroundImage: activa
+                                    ? 'radial-gradient(ellipse at left center, rgba(239, 68, 68, 0.24), transparent 85%)'
+                                    : 'none',
+                                border: activa
+                                    ? '1px solid rgba(239, 68, 68, 0.42)'
+                                    : '1px solid transparent',
+                                boxShadow: activa ? '0 0 16px rgba(239, 68, 68, 0.18)' : 'none',
+                                color: activa ? '#ffffff' : '#d4d4d4',
+                                fontWeight: activa ? 700 : 500,
+                                borderRadius: 3,
+                                textTransform: 'none',
+                                fontSize: '0.98rem',
+                                transition: 'all 0.22s ease',
+                                '&:hover': {
+                                    backgroundColor: activa
+                                        ? 'rgba(239, 68, 68, 0.2)'
+                                        : 'rgba(255, 255, 255, 0.05)',
+                                    borderColor: activa
+                                        ? 'rgba(239, 68, 68, 0.65)'
+                                        : 'rgba(255, 255, 255, 0.14)',
+                                    boxShadow: activa
+                                        ? '0 0 20px rgba(239, 68, 68, 0.26)'
+                                        : '0 4px 14px rgba(0, 0, 0, 0.25)',
+                                    color: '#ffffff',
+                                    transform: 'translateX(2px)',
+                                },
+                            }}
+                        >
+                            {item.label}
+                        </Button>
+                    );
+                })}
             </Box>
-            <Box sx={{
-                flexGrow: 1,
-                border: 'none'
-            }}>
-            </Box>
-            <Box sx={{ mt: 'auto', border: 'none' }}>
+
+            <Box sx={{ flexGrow: 1 }} />
+
+            <Box
+                sx={{
+                    mt: 'auto',
+                    borderTop: '1px solid rgba(255,255,255,0.06)',
+                    backgroundColor: 'rgba(0,0,0,0.18)',
+                }}
+            >
                 <MenuUsuario />
             </Box>
         </Box>
@@ -287,11 +325,13 @@ function ResponsiveDrawer() {
                     {paginaActiva === "desposte" ? <Desposte />
                         : paginaActiva === "nuevaRes" ? <NuevaRes />
                             : paginaActiva === "seguimiento" ? <Seguimiento />
-                                : <Inicio />
+                                : paginaActiva === "chat" ? <Chat />
+                                    : paginaActiva === "estadisticas" ? <Estadisticas />
+                                        : <Inicio />
                     }
                 </Box>
             </Box>
-            {/* Barra inferior fija solo para móviles (xs) */}
+
             <Paper
                 sx={{
                     position: 'fixed',
@@ -300,8 +340,15 @@ function ResponsiveDrawer() {
                     right: 0,
                     zIndex: 1200,
                     display: { xs: 'block', sm: 'none' },
+                    backgroundColor: '#141414',
+                    backgroundImage: 'radial-gradient(ellipse at top center, #ef44441a, transparent 85%)',
+                    borderTop: '1px solid rgba(255,255,255,0.08)',
+                    borderTopLeftRadius: 16,
+                    borderTopRightRadius: 16,
+                    boxShadow: '0 -8px 24px rgba(0,0,0,0.55)',
+                    overflow: 'hidden',
                 }}
-                elevation={3}
+                elevation={0}
             >
                 <BottomNavigation
                     showLabels
@@ -311,37 +358,93 @@ function ResponsiveDrawer() {
                         setPaginaActiva(newValue);
                     }}
                     sx={{
-                        bgcolor: '#1c1c1c',
+                        bgcolor: 'transparent',
+                        height: 'auto',
+                        minHeight: 62,
+                        pb: 'env(safe-area-inset-bottom)',
+                        '& .MuiBottomNavigationAction-root': {
+                            minWidth: 0,
+                            px: 0.75,
+                            py: 1,
+                            color: '#9e9e9e',
+                            transition: 'color 0.2s ease, transform 0.2s ease',
+                        },
+                        '& .MuiBottomNavigationAction-label': {
+                            fontSize: '0.72rem',
+                            fontWeight: 500,
+                            whiteSpace: 'nowrap',
+                            transition: 'font-size 0.2s ease, color 0.2s ease',
+                        },
                         '& .Mui-selected': {
-                            color: 'primary.main',
-                        }
+                            color: '#ff6b6b',
+                            '& .MuiBottomNavigationAction-label': {
+                                fontSize: '0.74rem',
+                                fontWeight: 700,
+                                color: '#ffffff',
+                            },
+                            '& .MuiSvgIcon-root': {
+                                color: '#ff6b6b',
+                                filter: 'drop-shadow(0 0 8px rgba(239, 68, 68, 0.45))',
+                                transform: 'translateY(-1px)',
+                            },
+                        },
                     }}
                 >
                     <BottomNavigationAction
                         label="Inicio"
                         value="inicio"
-                        icon={<HomeRoundedIcon />}
+                        icon={
+                            <HomeRoundedIcon
+                                sx={{
+                                    color: paginaActiva === 'inicio' ? '#ff6b6b' : '#90caf9',
+                                    transition: 'all 0.2s ease',
+                                }}
+                            />
+                        }
                     />
                     <BottomNavigationAction
                         label="Desposte"
                         value="desposte"
-                        icon={<ContentCutRoundedIcon />}
+                        icon={
+                            <ContentCutRoundedIcon
+                                sx={{
+                                    color: paginaActiva === 'desposte' ? '#ff6b6b' : '#ff8a80',
+                                    transition: 'all 0.2s ease',
+                                }}
+                            />
+                        }
                     />
                     <BottomNavigationAction
                         label="Seguimiento"
                         value="seguimiento"
-                        icon={<TrackChangesRoundedIcon />}
+                        icon={
+                            <TrackChangesRoundedIcon
+                                sx={{
+                                    color: paginaActiva === 'seguimiento' ? '#ff6b6b' : '#80cbc4',
+                                    transition: 'all 0.2s ease',
+                                }}
+                            />
+                        }
                     />
                     <BottomNavigationAction
                         label="Menú"
                         value="menu"
                         onClick={handleDrawerToggle}
-                        icon={<MenuIcon />}
+                        icon={
+                            <MenuIcon
+                                sx={{
+                                    color: mobileOpen ? '#ff6b6b' : '#ce93d8',
+                                    filter: mobileOpen ? 'drop-shadow(0 0 8px rgba(239, 68, 68, 0.45))' : 'none',
+                                    transition: 'all 0.2s ease',
+                                }}
+                            />
+                        }
                         sx={{
-                            color: mobileOpen ? 'primary.main' : 'inherit',
+                            color: mobileOpen ? '#ff6b6b' : '#9e9e9e',
                             '& .MuiBottomNavigationAction-label': {
-                                color: mobileOpen ? 'primary.main' : 'inherit',
-                            }
+                                color: mobileOpen ? '#ffffff' : '#9e9e9e',
+                                fontWeight: mobileOpen ? 700 : 500,
+                            },
                         }}
                     />
                 </BottomNavigation>

@@ -1,11 +1,11 @@
 import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { loginUsuario } from '../auth.service';
-import { registerUsuario } from '../auth.service';
+import { loginUsuario, registerUsuario } from '../auth.service';
 import { consulta } from '../consulta.service';
 import { useSnackbar } from '../../../context/SnackbarContext';
-import { Box, Card, Button, Typography, TextField, AppBar, Toolbar, InputAdornment, IconButton, CircularProgress, Stack, useMediaQuery, useTheme, } from '@mui/material';
+import { Box, Card, Button, Typography, TextField, AppBar, Toolbar, InputAdornment, Divider, IconButton, CircularProgress, Stack } from '@mui/material';
 import { traducirError } from '../../../shared/utils/TraducirError';
+import { GoogleButton } from './elements/GoogleButton';
 import PersonRoundedIcon from '@mui/icons-material/PersonRounded';
 import PasswordRoundedIcon from '@mui/icons-material/PasswordRounded';
 import VisibilityIcon from '@mui/icons-material/Visibility';
@@ -36,8 +36,6 @@ export const Login = () => {
     const [showPasswordNewPassword, setShowPasswordNewPassword] = useState(false);
     const [showPasswordAgain, setShowPasswordAgain] = useState(false);
     const { showSnackbar } = useSnackbar();
-    const theme = useTheme();
-    const isMobile = useMediaQuery(theme.breakpoints.down("md"));
     const navigate = useNavigate();
 
     //Acá es donde se cambia el estado de si es login o register lo que se renderiza en pantalla
@@ -168,9 +166,10 @@ export const Login = () => {
                     flexDirection: 'column',
                     alignItems: "center",
                     justifyContent: "center",
+                    backgroundColor: 'transparent',
                     minHeight: "100dvh",
                     width: "100%",
-                    px: { xs: 2, sm: 4 },
+                    px: { xs: 2, sm: 0 },
                     py: { xs: 4, sm: 0 },
                 }}
             >
@@ -238,51 +237,50 @@ export const Login = () => {
                     sx={{
                         display: "flex",
                         flexDirection: { xs: "column", md: "row" },
+                        alignItems: "stretch",
                         width: "100%",
-                        maxWidth: { xs: 440, md: 900, lg: 1000 },
-                        height: 'auto',
+                        maxWidth: { xs: 440, md: "100%" },
                         minHeight: { md: 525, lg: 550 },
-                        maxHeight: { md: '85dvh' },
-                        borderRadius: 3,
+                        borderRadius: 4,
                         overflow: "hidden",
                         boxShadow: "0 8px 40px rgba(0,0,0,0.5)",
                         animation: "slideDown 0.4s ease",
                         "@keyframes slideDown": {
                             from: {
                                 opacity: 0,
-                                transform: "translateY(-50px)"
+                                transform: "translateY(-50px)",
                             },
                             to: {
                                 opacity: 1,
-                                transform: "translateY(0)"
-                            }
-                        }
+                                transform: "translateY(0)",
+                            },
+                        },
                     }}
                 >
-                    {!isMobile && (
+                    <Box
+                        sx={{
+                            flex: "0 0 55%",
+                            display: { xs: "none", md: "flex" },
+                            flexDirection: "column",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            height: '100dvh',
+                            backgroundColor: "#1c1c1c",
+                        }}
+                    >
                         <Box
+                            component="img"
+                            src={fondoVacas}
+                            alt="TERESAI Logo"
                             sx={{
-                                flex: "0 0 45%",
-                                bgcolor: "primary.dark",
-                                display: "flex",
-                                flexDirection: "column",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                backgroundColor: '#1c1c1c'
+                                width: "100%",
+                                height: "100%",
+                                objectFit: "cover",
+                                display: "block",
                             }}
-                        >
-                            <Box
-                                component="img"
-                                src={fondoVacas}
-                                alt="TERESAI Logo"
-                                sx={{
-                                    width: "100%",
-                                    height: "100%",
-                                    objectFit: "cover",
-                                }}
-                            />
-                        </Box>
-                    )}
+                        />
+                    </Box>
+
                     <Card
                         elevation={0}
                         sx={{
@@ -291,34 +289,60 @@ export const Login = () => {
                             flexDirection: "column",
                             alignItems: "center",
                             justifyContent: "center",
-                            p: { xs: 3, sm: 5 },
-                            backgroundColor: "#1c1c1c",
+                            p: { xs: 3, sm: 4 },
+                            backgroundColor: "transparent",
                             backgroundImage: 'radial-gradient(ellipse at top right, #ef44441f, transparent 100%)',
-                            borderRadius: 0,
+                            borderRadius: {xs: 4},
                         }}
                     >
+                        <Box sx={{ width: "100%", maxWidth: 360 }}>
+                            <Typography
+                                variant="h5"
+                                sx={{
+                                    textAlign: "center",
+                                    color: "white",
+                                    fontWeight: 700,
+                                    mb: 1,
+                                }}
+                            >
+                                {isLogin ? 'Iniciar sesión' : 'Registrate'}
+                            </Typography>
+                            <GoogleButton />
+                            <Divider
+                                sx={{
+                                    my: 1,
+                                    width: "100%",
+                                    "&::before, &::after": {
+                                        content: '""',
+                                        borderColor: "#ffffff",
+                                        borderTop: "1px solid #ffffff",
+                                        opacity: 1,
+                                    },
+                                }}
+                            >
+                                <Typography variant="body1" sx={{ color: "#ffffff" }}>
+                                    O
+                                </Typography>
+                            </Divider>
+                        </Box>
+
                         {!isLogin ? (
                             <>
                                 <Box sx={{ width: "100%", maxWidth: 360, mb: 2.3 }}>
-                                    <Typography variant="h5"
-                                        sx={{
-                                            textAlign: "center",
-                                            color: "white",
-                                            fontWeight: 700
-                                        }}>
-                                        Registrate
-                                    </Typography>
-                                    <Typography variant="body2"
+                                    <Typography
+                                        variant="body2"
                                         sx={{
                                             textAlign: "center",
                                             mt: 0.5,
-                                            color: "rgba(255,255,255,0.5)"
-                                        }}>
-                                        Completá los datos a continuación para registrarte
+                                            color: "rgba(255, 255, 255, 0.71)",
+                                            fontSize: "1rem",
+                                        }}
+                                    >
+                                        Completá con tus datos para registrarte
                                     </Typography>
                                 </Box>
                                 <Box
-                                    component='form'
+                                    component="form"
                                     onSubmit={handleRegisterUser}
                                     sx={{
                                         width: "100%",
@@ -328,93 +352,57 @@ export const Login = () => {
                                         gap: 2,
                                     }}
                                 >
-                                    <Box
-                                        sx={{
-                                            height: 56,
-                                            borderRadius: 1,
-                                            display: "flex",
-                                            alignItems: "center",
-                                            justifyContent: "center",
-                                        }}
-                                    >
+                                    <Box sx={{ height: 56, borderRadius: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>
                                         <TextField
-                                            placeholder='Nombre'
-                                            type='text'
+                                            placeholder="Nombre"
+                                            type="text"
                                             fullWidth
                                             value={nombre}
                                             onChange={(e) => setNombre(e.target.value)}
-                                            sx={{
-                                                '& .MuiOutlinedInput-root': {
-                                                    borderRadius: 3,
-                                                }
-                                            }}
+                                            sx={{ "& .MuiOutlinedInput-root": { borderRadius: 3 } }}
                                             InputProps={{
                                                 startAdornment: (
                                                     <InputAdornment position="start">
                                                         <Box sx={{ display: "flex", alignItems: "center", justifyContent: "flex-start", color: "#ffffff" }}>
-                                                            <PersonRoundedIcon fontSize='medium' sx={{ mr: 1 }}></PersonRoundedIcon>
+                                                            <PersonRoundedIcon fontSize="medium" sx={{ mr: 1 }} />
                                                         </Box>
                                                     </InputAdornment>
                                                 ),
                                             }}
-                                        ></TextField>
+                                        />
                                     </Box>
-                                    <Box
-                                        sx={{
-                                            height: 56,
-                                            borderRadius: 1,
-                                            display: "flex",
-                                            alignItems: "center",
-                                            justifyContent: "center",
-                                        }}
-                                    >
+                                    <Box sx={{ height: 56, borderRadius: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>
                                         <TextField
-                                            placeholder='Email'
-                                            type='text'
+                                            placeholder="Email"
+                                            type="text"
                                             fullWidth
                                             value={email}
                                             onChange={(e: any) => setEmail(e.target.value)}
-                                            sx={{
-                                                '& .MuiOutlinedInput-root': {
-                                                    borderRadius: 3,
-                                                }
-                                            }}
+                                            sx={{ "& .MuiOutlinedInput-root": { borderRadius: 3 } }}
                                             InputProps={{
                                                 startAdornment: (
                                                     <InputAdornment position="start">
                                                         <Box sx={{ display: "flex", alignItems: "center", justifyContent: "flex-start", color: "#ffffff" }}>
-                                                            <EmailRoundedIcon fontSize='medium' sx={{ mr: 1 }}></EmailRoundedIcon>
+                                                            <EmailRoundedIcon fontSize="medium" sx={{ mr: 1 }} />
                                                         </Box>
                                                     </InputAdornment>
                                                 ),
                                             }}
-                                        ></TextField>
+                                        />
                                     </Box>
-                                    <Box
-                                        sx={{
-                                            height: 56,
-                                            borderRadius: 1,
-                                            display: "flex",
-                                            alignItems: "center",
-                                            justifyContent: "center",
-                                        }}
-                                    >
+                                    <Box sx={{ height: 56, borderRadius: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>
                                         <TextField
-                                            placeholder='Contraseña'
+                                            placeholder="Contraseña"
                                             type={showPasswordNewPassword ? "text" : "password"}
                                             fullWidth
                                             value={password}
-                                            sx={{
-                                                '& .MuiOutlinedInput-root': {
-                                                    borderRadius: 3,
-                                                }
-                                            }}
+                                            sx={{ "& .MuiOutlinedInput-root": { borderRadius: 3 } }}
                                             onChange={(e: any) => setPassword(e.target.value)}
                                             InputProps={{
                                                 startAdornment: (
                                                     <InputAdornment position="start">
                                                         <Box sx={{ display: "flex", alignItems: "center", justifyContent: "flex-start", color: "#ffffff" }}>
-                                                            <PasswordRoundedIcon fontSize="medium" sx={{ mr: 1 }}></PasswordRoundedIcon>
+                                                            <PasswordRoundedIcon fontSize="medium" sx={{ mr: 1 }} />
                                                         </Box>
                                                     </InputAdornment>
                                                 ),
@@ -426,35 +414,23 @@ export const Login = () => {
                                                             </IconButton>
                                                         </Box>
                                                     </InputAdornment>
-                                                )
+                                                ),
                                             }}
-                                        ></TextField>
+                                        />
                                     </Box>
-                                    <Box
-                                        sx={{
-                                            height: 56,
-                                            borderRadius: 1,
-                                            display: "flex",
-                                            alignItems: "center",
-                                            justifyContent: "center",
-                                        }}
-                                    >
+                                    <Box sx={{ height: 56, borderRadius: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>
                                         <TextField
-                                            placeholder='Repetir contraseña'
+                                            placeholder="Repetir contraseña"
                                             type={showPasswordAgain ? "text" : "password"}
                                             fullWidth
                                             value={repetirPassword}
-                                            sx={{
-                                                '& .MuiOutlinedInput-root': {
-                                                    borderRadius: 3,
-                                                }
-                                            }}
+                                            sx={{ "& .MuiOutlinedInput-root": { borderRadius: 3 } }}
                                             onChange={(e: any) => setRepetirPassword(e.target.value)}
                                             InputProps={{
                                                 startAdornment: (
                                                     <InputAdornment position="start">
                                                         <Box sx={{ display: "flex", alignItems: "center", justifyContent: "flex-start", color: "#ffffff" }}>
-                                                            <PasswordRoundedIcon fontSize="medium" sx={{ mr: 1 }}></PasswordRoundedIcon>
+                                                            <PasswordRoundedIcon fontSize="medium" sx={{ mr: 1 }} />
                                                         </Box>
                                                     </InputAdornment>
                                                 ),
@@ -466,40 +442,29 @@ export const Login = () => {
                                                             </IconButton>
                                                         </Box>
                                                     </InputAdornment>
-                                                )
+                                                ),
                                             }}
-                                        ></TextField>
+                                        />
                                     </Box>
-                                    <Box
-                                        sx={{
-                                            height: 48,
-                                            borderRadius: 1,
-                                            display: "flex",
-                                            alignItems: "center",
-                                            justifyContent: "center",
-                                        }}
-                                    >
-                                        <Button variant='contained' type='submit' disabled={isLoadingRegister} fullWidth sx={{ textTransform: 'none', fontSize: '1rem', borderRadius: 3 }}>
+                                    <Box sx={{ height: 48, borderRadius: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                                        <Button
+                                            variant="contained"
+                                            type="submit"
+                                            disabled={isLoadingRegister}
+                                            fullWidth
+                                            sx={{ textTransform: "none", fontSize: "1rem", borderRadius: 3 }}
+                                        >
                                             {isLoadingRegister ? (
-                                                <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                                                    <CircularProgress
-                                                        size={20}
-                                                        sx={{
-                                                            color: "#ffffff",
-                                                            marginRight: "10px"
-                                                        }}
-                                                    />
+                                                <Box sx={{ display: "flex", alignItems: "center" }}>
+                                                    <CircularProgress size={20} sx={{ color: "#ffffff", marginRight: "10px" }} />
                                                     <span>Registrandote...</span>
                                                 </Box>
-                                            ) : 'Registrarse'}
+                                            ) : (
+                                                "Registrarse"
+                                            )}
                                         </Button>
                                     </Box>
-                                    <Typography
-                                        variant="body2"
-                                        color="rgba(255,255,255,0.4)"
-                                        mt={1}
-                                        textAlign="center"
-                                    >
+                                    <Typography variant="body2" color="rgba(255, 255, 255, 0.71)" mt={1} textAlign="center" sx={{ fontSize: '1rem' }}>
                                         ¿Ya tenés una cuenta?{" "}
                                         <Box
                                             component="span"
@@ -519,20 +484,15 @@ export const Login = () => {
                         ) : (
                             <>
                                 <Box sx={{ width: "100%", maxWidth: 360, mb: 2.3 }}>
-                                    <Typography variant="h5"
-                                        sx={{
-                                            textAlign: "center",
-                                            color: "white",
-                                            fontWeight: 700
-                                        }}>
-                                        Iniciar sesión
-                                    </Typography>
-                                    <Typography variant="body2"
+                                    <Typography
+                                        variant="body2"
                                         sx={{
                                             textAlign: "center",
                                             mt: 0.5,
-                                            color: "rgba(255,255,255,0.5)"
-                                        }}>
+                                            color: "rgba(255, 255, 255, 0.71)",
+                                            fontSize: "1rem",
+                                        }}
+                                    >
                                         Ingresá tus datos para continuar
                                     </Typography>
                                 </Box>
@@ -547,62 +507,38 @@ export const Login = () => {
                                         gap: 2,
                                     }}
                                 >
-                                    <Box
-                                        sx={{
-                                            height: 56,
-                                            borderRadius: 1,
-                                            display: "flex",
-                                            alignItems: "center",
-                                            justifyContent: "center",
-                                        }}
-                                    >
+                                    <Box sx={{ height: 56, borderRadius: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>
                                         <TextField
-                                            placeholder='Email'
-                                            type='text'
+                                            placeholder="Email"
+                                            type="text"
                                             fullWidth
                                             value={email}
-                                            sx={{
-                                                '& .MuiOutlinedInput-root': {
-                                                    borderRadius: 3,
-                                                }
-                                            }}
+                                            sx={{ "& .MuiOutlinedInput-root": { borderRadius: 3 } }}
                                             onChange={(e: any) => setEmail(e.target.value)}
                                             InputProps={{
                                                 startAdornment: (
                                                     <InputAdornment position="start">
                                                         <Box sx={{ display: "flex", alignItems: "center", justifyContent: "flex-start", color: "#ffffff" }}>
-                                                            <EmailRoundedIcon fontSize='medium' sx={{ mr: 1 }}></EmailRoundedIcon>
+                                                            <EmailRoundedIcon fontSize="medium" sx={{ mr: 1 }} />
                                                         </Box>
                                                     </InputAdornment>
                                                 ),
                                             }}
-                                        ></TextField>
+                                        />
                                     </Box>
-                                    <Box
-                                        sx={{
-                                            height: 56,
-                                            borderRadius: 1,
-                                            display: "flex",
-                                            alignItems: "center",
-                                            justifyContent: "center",
-                                        }}
-                                    >
+                                    <Box sx={{ height: 56, borderRadius: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>
                                         <TextField
-                                            placeholder='Contraseña'
+                                            placeholder="Contraseña"
                                             type={showPasswordLogin ? "text" : "password"}
                                             fullWidth
                                             value={password}
-                                            sx={{
-                                                '& .MuiOutlinedInput-root': {
-                                                    borderRadius: 3,
-                                                }
-                                            }}
+                                            sx={{ "& .MuiOutlinedInput-root": { borderRadius: 3 } }}
                                             onChange={(e: any) => setPassword(e.target.value)}
                                             InputProps={{
                                                 startAdornment: (
                                                     <InputAdornment position="start">
                                                         <Box sx={{ display: "flex", alignItems: "center", justifyContent: "flex-start", color: "#ffffff" }}>
-                                                            <PasswordRoundedIcon fontSize="medium" sx={{ mr: 1 }}></PasswordRoundedIcon>
+                                                            <PasswordRoundedIcon fontSize="medium" sx={{ mr: 1 }} />
                                                         </Box>
                                                     </InputAdornment>
                                                 ),
@@ -614,41 +550,30 @@ export const Login = () => {
                                                             </IconButton>
                                                         </Box>
                                                     </InputAdornment>
-                                                )
+                                                ),
                                             }}
-                                        ></TextField>
+                                        />
                                     </Box>
-                                    <Box
-                                        sx={{
-                                            height: 48,
-                                            borderRadius: 1,
-                                            display: "flex",
-                                            alignItems: "center",
-                                            justifyContent: "center",
-                                        }}
-                                    >
-                                        <Button variant='contained' type='submit' disabled={isLoadingLogin} fullWidth sx={{ textTransform: 'none', fontSize: '1rem', borderRadius: 3 }}>
+                                    <Box sx={{ height: 48, borderRadius: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                                        <Button
+                                            variant="contained"
+                                            type="submit"
+                                            disabled={isLoadingLogin}
+                                            fullWidth
+                                            sx={{ textTransform: "none", fontSize: "1rem", borderRadius: 3 }}
+                                        >
                                             {isLoadingLogin ? (
-                                                <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                                                    <CircularProgress
-                                                        size={20}
-                                                        sx={{
-                                                            color: "#ffffff",
-                                                            marginRight: "10px"
-                                                        }}
-                                                    />
+                                                <Box sx={{ display: "flex", alignItems: "center" }}>
+                                                    <CircularProgress size={20} sx={{ color: "#ffffff", marginRight: "10px" }} />
                                                     <span>Ingresando...</span>
                                                 </Box>
-                                            ) : 'Ingresar'}
+                                            ) : (
+                                                "Ingresar"
+                                            )}
                                         </Button>
                                     </Box>
                                 </Box>
-                                <Typography
-                                    variant="body2"
-                                    color="rgba(255,255,255,0.4)"
-                                    mt={3}
-                                    textAlign="center"
-                                >
+                                <Typography variant="body2" color="rgba(255, 255, 255, 0.71)" mt={3} textAlign="center" sx={{ fontSize: '1rem' }}>
                                     ¿No tenés una cuenta?{" "}
                                     <Box
                                         component="span"
@@ -691,7 +616,6 @@ export const Login = () => {
                         maxWidth: { xs: 440, md: 900, lg: 1000 },
                         height: 'auto',
                         minHeight: { xl: 400, md: 525, lg: 550 },
-                        maxHeight: { md: '80dvh' },
                         gap: 2,
                         borderRadius: 4,
                         overflow: "hidden",
@@ -772,9 +696,9 @@ export const Login = () => {
                     justifyContent: "center",
                     minHeight: "50dvh",
                     width: "100%",
-                    backgroundColor: "#1c1c1c",
+                    backgroundColor: "transparent",
                     backgroundImage: 'radial-gradient(ellipse at bottom left, #ef44441f, transparent 100%)',
-                    borderRadius: 4
+                    borderRadius: "32px 32px 0 0"
                 }}
             >
                 <Box

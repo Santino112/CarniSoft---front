@@ -12,8 +12,8 @@ export const Theme = createTheme({
             main: '#4E342E',
         },
         background: {
-            default: '#141414',
-            paper: '#FFFFFF',
+            default: 'transparent',
+            paper: 'transparent',
         },
         success: {
             main: '#2E7D32',

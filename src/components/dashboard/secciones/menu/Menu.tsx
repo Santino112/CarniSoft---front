@@ -23,6 +23,11 @@ function MenuUsuario() {
     const email = user?.email || 'Correo';
     const usuario = (user?.user_metadata?.nombre as string) || 'Usuario';
 
+    const fotoUrl =
+        (user?.user_metadata?.avatar_url as string | undefined) ||
+        (user?.user_metadata?.picture as string | undefined);
+
+
     const handleLogout = async () => {
         await supabase.auth.signOut();
         setAnchorEl(null);
@@ -31,63 +36,181 @@ function MenuUsuario() {
     };
 
     return (
-        <Box>
+        <Box sx={{ width: '100%', minWidth: 0 }}>
             <Button
-                id='basic-button'
+                id="basic-button"
                 fullWidth
                 onClick={(e: React.MouseEvent<HTMLButtonElement>) => setAnchorEl(e.currentTarget)}
-                sx={{ color: "#ffffff", justifyContent: "flex-start", p: 2, textTransform: "none" }}
+                sx={{
+                    color: '#ffffff',
+                    justifyContent: 'flex-start',
+                    alignItems: 'center',
+                    gap: 1.5,
+                    px: 1.5,
+                    py: 1.25,
+                    borderRadius: 3,
+                    textTransform: 'none',
+                    backgroundColor: Boolean(anchorEl) ? 'rgba(255,255,255,0.07)' : 'transparent',
+                    border: Boolean(anchorEl)
+                        ? '1px solid rgba(255,255,255,0.16)'
+                        : '1px solid transparent',
+                    transition: 'all 0.2s ease',
+                    '&:hover': {
+                        backgroundColor: 'rgba(255,255,255,0.06)',
+                        borderColor: 'rgba(255,255,255,0.14)',
+                    },
+                }}
             >
-                <Avatar sx={{ mr: 2 }} />
-                {usuario}
-                <ArrowDropDownRoundedIcon fontSize="large" sx={{
-                    ml: "auto",
-                    transform: Boolean(anchorEl) ? 'rotate(180deg)' : 'rotate(0deg)',
-                    transition: 'transform 0.2s ease-in-out'
-                }} />
+                <Avatar
+                    src={fotoUrl}
+                    imgProps={{ referrerPolicy: 'no-referrer' }}
+                    sx={{
+                        width: 44,
+                        height: 44,
+                        fontSize: '0.9rem',
+                        fontWeight: 700,
+                        bgcolor: 'rgba(239, 68, 68, 0.2)',
+                        color: '#ff8a80',
+                        border: '1px solid rgba(239, 68, 68, 0.45)',
+                        flexShrink: 0,
+                    }}
+                >
+                    {typeof usuario === 'string' && usuario.trim().length > 0
+                        ? usuario.trim().charAt(0).toUpperCase()
+                        : 'U'}
+                </Avatar>
+
+                <Typography
+                    variant="body2"
+                    fontWeight={600}
+                    noWrap
+                    sx={{
+                        color: '#ffffff',
+                        fontSize: '0.95rem',
+                        flex: 1,
+                        minWidth: 0,
+                        textAlign: 'left',
+                    }}
+                >
+                    {usuario}
+                </Typography>
+
+                <ArrowDropDownRoundedIcon
+                    fontSize="medium"
+                    sx={{
+                        ml: 'auto',
+                        flexShrink: 0,
+                        color: '#b0b0b0',
+                        transform: Boolean(anchorEl) ? 'rotate(180deg)' : 'rotate(0deg)',
+                        transition: 'transform 0.2s ease-in-out, color 0.2s ease',
+                    }}
+                />
             </Button>
+
             <Menu
                 anchorEl={anchorEl}
                 disablePortal
                 open={Boolean(anchorEl)}
                 onClose={() => setAnchorEl(null)}
-                anchorOrigin={{ vertical: "top", horizontal: "left" }}
-                transformOrigin={{ vertical: "bottom", horizontal: "left" }}
+                anchorOrigin={{ vertical: 'top', horizontal: 'left' }}
+                transformOrigin={{ vertical: 'bottom', horizontal: 'left' }}
                 slotProps={{
                     paper: {
                         sx: {
-                            color: "#ffffff",
-                            width: anchorEl ? anchorEl.clientWidth : "auto",
-                            backgroundColor: "#141414",
-                            mb: 2,
+                            color: '#ffffff',
+                            width: anchorEl ? anchorEl.clientWidth : 'auto',
+                            backgroundColor: '#181818',
+                            border: '1px solid rgba(255,255,255,0.1)',
+                            mb: 1.5,
                             borderRadius: 3,
-                            boxShadow: 4,
-                            '& .MuiList-root': { py: 0, px: 0 },
-                            '& .MuiDivider-root': { my: 0, borderColor: '#333333' },
-                            '& .MuiMenuItem-root': {
-                                marginBottom: 0,
-                                width: "100%",
-                                boxSizing: "border-box",
-                                '&:hover': { backgroundColor: '#333333' },
-                                '&.Mui-selected': { backgroundColor: '#444444' },
-                                '&.Mui-selected:hover': { backgroundColor: '#555555' },
+                            boxShadow: '0 12px 30px rgba(0,0,0,0.55)',
+                            overflow: 'hidden',
+                            '& .MuiList-root': {
+                                py: 0.75,
+                                px: 0.75,
+                                display: 'flex',
+                                flexDirection: 'column',
+                                gap: 0.5,
                             },
-                        }
-                    }
+                            '& .MuiDivider-root': {
+                                my: 0.5,
+                                borderColor: 'rgba(255,255,255,0.08)',
+                            },
+                        },
+                    },
                 }}
             >
-                <MenuItem disabled sx={{ borderRadius: 3 }}>
-                    <Typography variant='body2' sx={{ position: "relative"}}>{email || "Correo"}</Typography>
+                <MenuItem
+                    disabled
+                    sx={{
+                        borderRadius: 2.5,
+                        px: 1.5,
+                        py: 1,
+                        opacity: '1 !important',
+                        backgroundColor: 'rgba(255,255,255,0.03)',
+                    }}
+                >
+                    <Typography
+                        variant="caption"
+                        noWrap
+                        sx={{
+                            color: '#b0b0b0',
+                            fontWeight: 500,
+                            fontSize: '0.82rem',
+                            width: '100%',
+                        }}
+                    >
+                        {email || 'Correo'}
+                    </Typography>
                 </MenuItem>
-                <Divider sx={{ my: 0, borderColor: '#333333' }} />
-                <MenuItem onClick={handleLogout} disabled sx={{ borderRadius: 0, color: "#ffffff", '&:hover': { backgroundColor: "#454546", } }}>
-                    <PersonRoundedIcon fontSize="medium" sx={{ mr: 1 }} />Perfil
+
+                <Divider />
+
+                <MenuItem
+                    disabled
+                    sx={{
+                        borderRadius: 2.5,
+                        px: 1.5,
+                        py: 1.1,
+                        color: '#9e9e9e',
+                        fontSize: '0.92rem',
+                        fontWeight: 500,
+                    }}
+                >
+                    <PersonRoundedIcon fontSize="small" sx={{ mr: 1.25, color: '#90caf9' }} />
+                    Perfil
                 </MenuItem>
-                <MenuItem onClick={handleLogout} sx={{ borderRadius: 0, color: "#ffffff", "&:hover": { backgroundColor: "#454546", color: "#ff6b6b" } }}>
-                    <LogoutRoundedIcon fontSize="medium" sx={{ mr: 1 }} />Cerrar sesión
+
+                <MenuItem
+                    onClick={() => {
+                        setAnchorEl(null);
+                        handleLogout();
+                    }}
+                    sx={{
+                        borderRadius: 2.5,
+                        px: 1.5,
+                        py: 1.1,
+                        color: '#f5f5f5',
+                        fontSize: '0.92rem',
+                        fontWeight: 600,
+                        transition: 'all 0.2s ease',
+                        '&:hover': {
+                            backgroundColor: 'rgba(239, 68, 68, 0.14)',
+                            color: '#ff8a80',
+                            '& .MuiSvgIcon-root': {
+                                color: '#ff6b6b',
+                            },
+                        },
+                    }}
+                >
+                    <LogoutRoundedIcon
+                        fontSize="small"
+                        sx={{ mr: 1.25, color: '#ef5350', transition: 'color 0.2s ease' }}
+                    />
+                    Cerrar sesión
                 </MenuItem>
             </Menu>
-        </Box >
+        </Box>
     );
 }
 

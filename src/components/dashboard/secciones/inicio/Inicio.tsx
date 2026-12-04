@@ -77,7 +77,7 @@ const Inicio = () => {
                                     mb: 2,
                                 }}
                             >
-                                Bienvenido de vuelta,{' '}
+                                Bienvenido de vuelta {' '}
                                 <Box
                                     component="span"
                                     sx={{
