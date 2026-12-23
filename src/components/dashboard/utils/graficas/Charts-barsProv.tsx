@@ -46,11 +46,17 @@ export const GananciaPorProveedor = ({ datos }: Props) => {
       ? Math.max(measuredWidth, isMobile ? minMobileWidth : 0)
       : minMobileWidth;
 
+  const MIN_ANCHO_GRAFICO = 520;   // ajustalo mirando el celular
+  const anchoGrafico = Math.max(resolvedChartWidth, MIN_ANCHO_GRAFICO);
+
   return (
     <Box
       sx={{
         width: '100%',
         minWidth: 0,
+        flex: 1,
+        display: 'flex',
+        flexDirection: 'column',
         p: { xs: 1.5, sm: 2.5 },
         backgroundColor: '#1c1c1c',
       }}
@@ -68,20 +74,22 @@ export const GananciaPorProveedor = ({ datos }: Props) => {
         Ganancia total por proveedor
       </Typography>
       {!datos || datos.length === 0 ? (
-        <Typography variant='body1' sx={{textAlign: 'center'}}>Todavía no tenés ventas realizadas para mostrar.<br></br>Hace una venta para ver el gráfico.</Typography>
+        <Typography variant='body1' sx={{ textAlign: 'center' }}>Todavía no tenés ventas realizadas para mostrar.<br></br>Hace una venta para ver el gráfico.</Typography>
       ) : (
-        <Box ref={containerRef} sx={{ width: '100%', minWidth: 0 }}>
-          {/* Contenedor con scroll horizontal real */}
+        <Box ref={containerRef} sx={{ width: '100%', minWidth: 0, flex: 1, display: 'flex', alignItems: 'center' }}>
           <Box
             sx={{
               width: '100%',
-              maxWidth: '100%',
+              minWidth: 0,
+              overflowX: 'auto',
+              overflowY: 'hidden',
+              WebkitOverflowScrolling: 'touch',
             }}
           >
-            <Box sx={{ width: resolvedChartWidth, flexShrink: 0 }}>
+            <Box sx={{ width: anchoGrafico}}>
               {resolvedChartWidth > 0 && (
                 <BarChart
-                  width={resolvedChartWidth}
+                  width={anchoGrafico}
                   height={chartHeight}
                   borderRadius={6}
                   dataset={datos}

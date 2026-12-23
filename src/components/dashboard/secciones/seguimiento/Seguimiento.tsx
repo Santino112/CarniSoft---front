@@ -9,7 +9,7 @@ import {
   Dialog,
   DialogContent,
   DialogActions,
-  TextField,
+  Autocomplete,
   Table,
   TableBody,
   TableCell,
@@ -18,11 +18,8 @@ import {
   TableRow,
   InputAdornment,
   Alert,
-  Select,
-  MenuItem,
-  FormControl,
+  TextField,
   Stack,
-  InputLabel,
   CircularProgress,
   Divider,
 } from "@mui/material";
@@ -31,6 +28,7 @@ import { useFiltrarCortes } from "../../hooks/filtrarCortes";
 import { useRegistrarVenta } from "../../hooks/registrarVenta";
 import { useSnackbar } from "../../../../context/SnackbarContext";
 import type { Corte } from "../../types";
+import { CampoNumerico } from "../../../../shared/components/CampoNumerico";
 import PointOfSaleRoundedIcon from '@mui/icons-material/PointOfSaleRounded';
 import SavingsRoundedIcon from '@mui/icons-material/SavingsRounded';
 import AccountBalanceWalletRoundedIcon from '@mui/icons-material/AccountBalanceWalletRounded';
@@ -51,8 +49,8 @@ const Seguimiento = ({ }) => {
   const [selectedCorteId, setSelectedCorteId] = useState<string | null>(null);
   const [kgVenta, setKgVenta] = useState("");
   const [res, setRes] = useState('');
-  const { reses } = useHistorialReses(true);
-  const resSeleccionada = reses.find(r => r.id === res);
+  const { reses, loadingReses } = useHistorialReses(true);
+  const resSeleccionada = reses.find((r) => r.id === res) ?? null;
   const { cortesFiltrados, filtrarCortes, loadingCortes } = useFiltrarCortes();
   const { registrarVentaRealizada, loadingVenta } = useRegistrarVenta();
   const { showSnackbar } = useSnackbar();
@@ -155,22 +153,36 @@ const Seguimiento = ({ }) => {
 
   const cortesConAlerta = cortesFiltrados.filter((c) => c.diasSinMovimiento >= DIAS_ALERTA && c.kgVendido < c.kgTotal);
 
-  const handleChange = (event: any) => {
-    setRes(event.target.value);
-  };
-
   //TODO: Esto lo que hace es formatear la fecha que viene de supabase a algo entendible
-  const formatearFecha = (fechaTexto: any) => {
-    if (!fechaTexto) return '-/-';
-    const fecha = new Date(fechaTexto);
+  const formatearFecha = (fechaTexto: unknown): string => {
+    if (!fechaTexto || fechaTexto === '-/-') return '-/-';
+
+    const raw = String(fechaTexto).trim();
+
+    // Caso 1: YYYY-MM-DD o medianoche UTC (T00:00:00Z / +00:00 / .000Z)
+    const matchMedianocheUtc = /^(\d{4}-\d{2}-\d{2})(?:T00:00:00(?:\.0+)?(?:Z|\+00:00))?$/.exec(raw);
+    if (matchMedianocheUtc) {
+      const fechaUtc = new Date(`${matchMedianocheUtc[1]}T00:00:00Z`);
+      return fechaUtc.toLocaleDateString('es-AR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        timeZone: 'UTC',
+      });
+    }
+
+    // Caso 2: timestamp con hora real
+    const fecha = new Date(raw);
+    if (Number.isNaN(fecha.getTime())) return '-/-';
 
     return fecha.toLocaleDateString('es-AR', {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',
-      timeZone: 'America/Argentina/Buenos_Aires'
+      timeZone: 'America/Argentina/Buenos_Aires',
     });
   };
+
 
   const ActionSelect = ({ isMobile = false }) => (
     <Stack
@@ -182,111 +194,97 @@ const Seguimiento = ({ }) => {
         width: isMobile ? "100%" : "auto",
       }}
     >
-      <FormControl
-        fullWidth
+      <Autocomplete
+        options={reses}
+        value={resSeleccionada}
+        loading={loadingReses}
+        onChange={(_, nueva) => {
+          if (!nueva) {
+            setRes('');
+            setHayResSeleccionada(false);
+            return;
+          }
+          setRes(nueva.id);
+          filtrarCortes(nueva.id);
+          setHayResSeleccionada(true);
+        }}
+        getOptionLabel={(r) =>
+          `${r.proveedor} - ${r.peso_total} Kg - ${formatearFecha(r.fecha_compra)}`
+        }
+        isOptionEqualToValue={(a, b) => a.id === b.id}
+        noOptionsText="No hay reses que coincidan"
+        loadingText="Cargando reses..."
         sx={{
-          width: { xs: "100%", sm: 400 },
-          maxWidth: "100%",
+          width: { xs: '100%', sm: 400 },
+          maxWidth: '100%',
           mb: 1,
           mt: { xs: 1, sm: 1, md: 0 },
-        }}
-      >
-        <InputLabel
-          id="select-reses-label"
-          sx={{ color: "#fff", "&.Mui-focused": { color: "#fff" } }}
-        >
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <LocalShippingRoundedIcon fontSize="small" sx={{color: '#90caf9'}}/>
-            Lista de reses compradas
-          </Box>
-        </InputLabel>
-        <Select
-          labelId="select-reses-label"
-          value={res}
-          label="Reses compradas"
-          onChange={handleChange}
-          sx={{
-            backgroundColor: "#1c1c1c",
-            color: "#ffffff",
-            width: "100%",
+          '& .MuiOutlinedInput-root': {
+            backgroundColor: '#1c1c1c',
+            color: '#ffffff',
             borderRadius: 3,
             boxShadow: 4,
-            transition: "all 0.2s ease-in-out",
-            "&:hover .MuiOutlinedInput-notchedOutline": {
-              borderColor: "#3f3f46",
+            '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: '#3f3f46' },
+            '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+              borderColor: '#ff0101',
+              borderWidth: '1.5px',
             },
-            "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-              borderColor: "#ff0101",
-              borderWidth: "1.5px",
+          },
+          '& .MuiInputBase-input::placeholder': {
+            color: '#ffffff',
+            opacity: 0.9,
+          },
+        }}
+        slotProps={{
+          paper: {
+            sx: {
+              backgroundColor: '#1c1c1c',
+              color: '#f4f4f5',
+              borderRadius: 3,
+              mt: 1,
+              border: '1px solid #1c1c1c',
+              boxShadow: 4,
             },
-            ".MuiSelect-icon": {
-              color: "#ffffff",
-              transition: "transform 0.2s ease-in-out",
-            },
-            "&.Mui-focused .MuiSelect-icon": {
-              color: "#ffffff",
-            },
-          }}
-          MenuProps={{
-            PaperProps: {
-              sx: {
-                backgroundColor: "#1c1c1c",
-                color: "#f4f4f5",
+          },
+          listbox: {
+            sx: {
+              p: 1,
+              maxHeight: 300,
+              '& .MuiAutocomplete-option': {
                 borderRadius: 3,
-                marginTop: 1,
-                maxHeight: 300,
-                maxWidth: "calc(100vw - 32px)",
-                border: "1px solid #1c1c1c",
-                boxShadow:
-                  4,
-                "& .MuiList-root": {
-                  p: 1,
-                },
-                "& .MuiMenuItem-root": {
-                  borderRadius: 3,
-                  py: 1,
-                  px: 2,
-                  my: 0.7,
-                  mr: 1,
-                  fontSize: "0.925rem",
-                  color: "#ffffff",
-                  whiteSpace: "normal",
-                  wordBreak: "break-word",
-                  transition: "all 0.15s ease-in-out",
-                  "&:hover": {
-                    backgroundColor: "#454546",
-                    color: "#ffffff",
-                  },
-                  "&.Mui-selected": {
-                    backgroundColor: "#454546",
-                    color: "#ffffff",
-                    fontWeight: 600,
-                    "&:hover": {
-                      backgroundColor: "#454546"
-                    },
-                  },
-                },
+                py: 1,
+                px: 2,
+                my: 0.7,
+                fontSize: '0.925rem',
+                whiteSpace: 'normal',
+                wordBreak: 'break-word',
+                '&:hover, &.Mui-focused': { backgroundColor: '#454546' },
+                '&[aria-selected="true"]': { backgroundColor: '#454546', fontWeight: 600 },
               },
             },
-          }}
-        >
-          <MenuItem value="" onClick={() => setHayResSeleccionada(false)}>
-            <em>Ninguno</em>
-          </MenuItem>
-          {reses.map((res) => (
-            <MenuItem
-              key={res?.id}
-              value={res?.id}
-              onClick={() => {
-                filtrarCortes(res?.id);
-                setHayResSeleccionada(true);
-              }}
-            >
-              {res?.proveedor} - {res?.peso_total} Kg - {formatearFecha(res?.fecha_compra)}
-            </MenuItem>
-          ))}
-        </Select>
-      </FormControl>
+          },
+        }}
+        renderInput={(params) => (
+          <TextField
+            {...params}
+            placeholder="Lista de reses compradas"
+            slotProps={{
+              input: {
+                ...params.InputProps,
+                startAdornment: (
+                  <>
+                    <LocalShippingRoundedIcon
+                      fontSize="medium"
+                      sx={{ color: '#90caf9', m: 1 }}
+                    />
+                    {params.InputProps.startAdornment}
+                  </>
+                ),
+              },
+            }}
+          />
+        )}
+      />
     </Stack>
   );
 
@@ -1128,13 +1126,13 @@ const Seguimiento = ({ }) => {
                 </Typography>
               </Paper>
 
-              <TextField
+              <CampoNumerico
                 label="Kilos vendidos"
-                type="number"
                 value={kgVenta}
-                onChange={(e) => setKgVenta(e.target.value)}
+                onChange={setKgVenta}
+                maxEnteros={5}
+                maxDecimales={3}
                 fullWidth
-                autoFocus
                 sx={{
                   '& .MuiOutlinedInput-root': {
                     borderRadius: 3,

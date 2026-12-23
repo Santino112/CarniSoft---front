@@ -12,6 +12,7 @@ import {
 import { useSnackbar } from "../../../../context/SnackbarContext";
 import { useNuevaRes } from "../../hooks/registrarNuevaRes";
 import type { ResData } from "../../types";
+import { CampoNumerico } from "../../../../shared/components/CampoNumerico";
 import AddIcon from "@mui/icons-material/Add";
 import ScaleIcon from "@mui/icons-material/Scale";
 import AttachMoneyIcon from "@mui/icons-material/AttachMoney";
@@ -81,7 +82,7 @@ const NuevaRes: React.FC<NuevaResProps> = ({ onIniciarDesposte, onCancelar }) =>
           position: 'sticky',
           top: 0,
           zIndex: 10,
-          pb: 1.5,
+          pb: 0.50,
           bgcolor: '#1c1c1c',
         }}
       >
@@ -105,11 +106,9 @@ const NuevaRes: React.FC<NuevaResProps> = ({ onIniciarDesposte, onCancelar }) =>
         variant="outlined"
         sx={{
           borderRadius: 3,
-          mb: 2.5,
-          p: { xs: 1.5, sm: 2 },
-          bgcolor: '#181818',
-          border: '1px solid rgba(255,255,255,0.08)',
-          boxShadow: '0 6px 18px rgba(0,0,0,0.3)',
+          mb: 2,
+          p: 0,
+          border: 'none'
         }}
       >
         <Typography
@@ -198,48 +197,13 @@ const NuevaRes: React.FC<NuevaResProps> = ({ onIniciarDesposte, onCancelar }) =>
           </Box>
 
           <Box display="flex" flexDirection={{ xs: 'column', sm: 'row' }} gap={2}>
-            <TextField
-              label="Peso total"
-              type="number"
-              value={pesoKg}
-              onChange={(e) => setPesoKg(e.target.value)}
-              fullWidth
-              sx={{
-                '& .MuiOutlinedInput-root': {
-                  borderRadius: 3,
-                  backgroundColor: '#141414',
-                  color: '#ffffff',
-                  transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
-                  '& fieldset': { borderColor: 'rgba(255,255,255,0.14)' },
-                  '&:hover fieldset': { borderColor: 'rgba(128, 203, 196, 0.55)' },
-                  '&.Mui-focused': {
-                    boxShadow: '0 0 14px rgba(128, 203, 196, 0.2)',
-                  },
-                },
-              }}
-              slotProps={{
-                input: {
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <ScaleIcon fontSize="small" sx={{ color: '#80cbc4' }} />
-                    </InputAdornment>
-                  ),
-                  endAdornment: (
-                    <InputAdornment position="end">
-                      <Typography variant="caption" sx={{ color: '#9e9e9e' }}>
-                        Kg
-                      </Typography>
-                    </InputAdornment>
-                  ),
-                },
-              }}
-            />
 
-            <TextField
-              label="Precio por kg"
-              type="number"
-              value={precioPorKg}
-              onChange={(e) => setPrecioPorKg(e.target.value)}
+            <CampoNumerico
+              label="Peso de la res"
+              value={pesoKg}
+              onChange={setPesoKg}
+              maxEnteros={5}
+              maxDecimales={3}
               fullWidth
               sx={{
                 '& .MuiOutlinedInput-root': {
@@ -256,18 +220,46 @@ const NuevaRes: React.FC<NuevaResProps> = ({ onIniciarDesposte, onCancelar }) =>
               }}
               slotProps={{
                 input: {
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <AttachMoneyIcon fontSize="small" sx={{ color: '#a5d6a7' }} />
-                    </InputAdornment>
-                  ),
-                  endAdornment: (
+                  startAdornment: <InputAdornment position="start"><ScaleIcon fontSize="small"  sx={{ color: '#80cbc4' }} /></InputAdornment>,
+                  endAdornment:
+                    <InputAdornment position="end">
+                      <Typography variant="caption" sx={{ color: '#9e9e9e' }}>
+                        Kg
+                      </Typography>
+                    </InputAdornment>,
+                },
+              }}
+            />
+
+            <CampoNumerico
+              label="Precio por kg"
+              value={precioPorKg}
+              onChange={setPrecioPorKg}
+              maxEnteros={7}
+              maxDecimales={2}
+              fullWidth
+              sx={{
+                '& .MuiOutlinedInput-root': {
+                  borderRadius: 3,
+                  backgroundColor: '#141414',
+                  color: '#ffffff',
+                  transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
+                  '& fieldset': { borderColor: 'rgba(255,255,255,0.14)' },
+                  '&:hover fieldset': { borderColor: 'rgba(165, 214, 167, 0.55)' },
+                  '&.Mui-focused': {
+                    boxShadow: '0 0 14px rgba(165, 214, 167, 0.2)',
+                  },
+                },
+              }}
+              slotProps={{
+                input: {
+                  startAdornment: <InputAdornment position="start"><AttachMoneyIcon fontSize="small" sx={{ color: '#a5d6a7' }} /></InputAdornment>,
+                  endAdornment:
                     <InputAdornment position="end">
                       <Typography variant="caption" sx={{ color: '#9e9e9e' }}>
                         $/Kg
                       </Typography>
-                    </InputAdornment>
-                  ),
+                    </InputAdornment>,
                 },
               }}
             />
@@ -300,7 +292,7 @@ const NuevaRes: React.FC<NuevaResProps> = ({ onIniciarDesposte, onCancelar }) =>
           <Box>
             <Typography
               variant="overline"
-              sx={{ color: '#b0b0b0', fontWeight: 700, letterSpacing: '0.06em' }}
+              sx={{ color: '#b0b0b0', fontWeight: 700, letterSpacing: '0.03em' }}
             >
               Costo total de la res
             </Typography>

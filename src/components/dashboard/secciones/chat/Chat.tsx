@@ -1,14 +1,15 @@
 import { useMemo } from 'react';
-import { Box, Stack, Typography, createTheme, ThemeProvider } from '@mui/material';
+import { Box, Stack, Typography, createTheme, ThemeProvider, Avatar } from '@mui/material';
 import { ChatBox } from '@mui/x-chat';
 import type { ChatAdapter, ChatMessageChunk } from '@mui/x-chat/headless';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import { supabase } from '../../../../config/supabaseClient';
+import Logo from '../../../../assets/CarniSoftLogoSolo.png';
 
 const CONVERSATION_ID = 'quickstart';
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000';
 
-const initialConversations = [{ id: CONVERSATION_ID,  title: 'Asistente virtual de CarniSoft' }];
+const initialConversations = [{ id: CONVERSATION_ID, title: 'Asistente virtual de CarniSoft' }];
 
 function extractTextFromMessage(message: { parts?: ReadonlyArray<{ type: string; text?: string }> }): string {
     if (!Array.isArray(message.parts)) return '';
@@ -118,6 +119,11 @@ function CustomEmptyState() {
     );
 }
 
+const AvatarMensaje = (props: any) => {
+    const esAsistente = props.message?.role === 'assistant';
+    return <Avatar src={esAsistente ? Logo : undefined} sx={{ width: 32, height: 32 }} />;
+};
+
 const chatTheme = createTheme({
     palette: {
         mode: 'dark',
@@ -146,7 +152,7 @@ const Chat = () => {
                 width: '100%',
                 height: { xs: 'calc(100dvh - 64px)', sm: '100dvh' },
                 minHeight: 0,
-                p: 1,
+                p: { xs: 0, sm: 0, md: 1 },
                 mt: 0,
                 animation: 'slideDown 0.4s ease',
                 '@keyframes slideDown': {
@@ -168,11 +174,24 @@ const Chat = () => {
                     initialActiveConversationId={CONVERSATION_ID}
                     slots={{
                         emptyState: CustomEmptyState,
+                        messageAvatar: AvatarMensaje
                     }}
                     localeText={{
                         composerInputPlaceholder: 'Preguntale a la IA...',
                         messageAuthorAssistantLabel: 'Asistente virtual',
                         messageAuthorUserLabel: 'Usuario',
+                        messageStatusLabel: (status) => {
+                            const textos: Record<string, string> = {
+                                pending: 'Pendiente',
+                                sending: 'Enviando...',
+                                streaming: 'Escribiendo...',
+                                sent: 'Enviado',
+                                read: 'Leído',
+                                error: 'Error',
+                                cancelled: 'Cancelado',
+                            };
+                            return textos[status] ?? status;
+                        },
                     }}
                     features={{
                         conversationHeader: true,

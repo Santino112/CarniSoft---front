@@ -89,11 +89,11 @@ const Estadisticas = () => {
                             <span>Cargando...</span>
                         </Box>
                     ) : (
-                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                            <ReplayRoundedIcon/>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                            <ReplayRoundedIcon />
                             Actualizar
-                         </Box>
-                        
+                        </Box>
+
                     )}
                 </Button>
             </Box>
@@ -136,7 +136,7 @@ const Estadisticas = () => {
                     }}
                 >
                     <Typography variant="body1" sx={{ textAlign: 'center', color: '#cfd8dc' }}>
-                        No hay datos para mostrar. Intente refrescar la página.
+                        No hay datos para mostrar. Revise su conexión o intente refrescar la página.
                     </Typography>
                 </Paper>
             ) : (
@@ -144,7 +144,7 @@ const Estadisticas = () => {
                     <Stack
                         direction={{ xs: 'column', lg: 'row' }}
                         justifyContent="flex-start"
-                        alignItems={{ xs: 'stretch', lg: 'center' }}
+                        alignItems="stretch"
                         gap={2}
                         sx={{ mb: 2, width: '100%', minWidth: 0 }}
                     >
@@ -152,18 +152,21 @@ const Estadisticas = () => {
                             variant="outlined"
                             sx={{
                                 width: { xs: '100%', lg: 'auto' },
-                                flexShrink: { lg: 1 },
+                                flex: { lg: '1 0 0' },
                                 minWidth: 0,
+                                minHeight: 310,
+                                display: 'flex',
+                                flexDirection: 'column',
                                 borderRadius: 3,
                                 boxShadow: '0 8px 24px rgba(0,0,0,0.35)',
                                 p: { xs: 2, sm: 2.8 },
                                 fontSize: '1rem',
                                 overflow: 'hidden',
-                                backgroundColor: '#181818',
+                                backgroundColor: '#1c1c1c',
                                 border: '1px solid rgba(255,255,255,0.08)',
                                 transition: 'all 0.25s ease',
                                 '&:hover': {
-                                    backgroundColor: '#181818',
+                                    backgroundColor: '#1c1c1c',
                                     borderColor: 'rgba(144, 202, 249, 0.45)',
                                     boxShadow: '0 0 18px rgba(144, 202, 249, 0.16)',
                                     transform: 'translateY(-2px)',
@@ -176,14 +179,17 @@ const Estadisticas = () => {
                         <Paper
                             variant="outlined"
                             sx={{
-                                width: '100%',
-                                flex: { lg: 1 },
+                                width: { xs: '100%', lg: 'auto' },
+                                flex: { lg: '1 0 0' },
                                 minWidth: 0,
+                                minHeight: 310,
+                                display: 'flex',
+                                flexDirection: 'column',
                                 borderRadius: 3,
                                 boxShadow: '0 8px 24px rgba(0,0,0,0.35)',
                                 fontSize: '1rem',
                                 overflow: 'clip',
-                                backgroundColor: '#212121',
+                                backgroundColor: '#181818',
                                 border: '1px solid rgba(255,255,255,0.08)',
                                 transition: 'all 0.25s ease',
                                 '&:hover': {

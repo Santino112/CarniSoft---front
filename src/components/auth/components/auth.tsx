@@ -3,15 +3,39 @@ import { useNavigate } from 'react-router-dom';
 import { loginUsuario, registerUsuario } from '../auth.service';
 import { consulta } from '../consulta.service';
 import { useSnackbar } from '../../../context/SnackbarContext';
-import { Box, Card, Button, Typography, TextField, AppBar, Toolbar, InputAdornment, Divider, IconButton, CircularProgress, Stack } from '@mui/material';
+import {
+    Box,
+    Card,
+    Button,
+    Typography,
+    TextField,
+    AppBar,
+    Toolbar,
+    InputAdornment,
+    Divider,
+    IconButton,
+    Drawer,
+    List,
+    ListItemButton,
+    ListItemIcon,
+    ListItemText,
+    CircularProgress,
+    Stack
+} from '@mui/material';
 import { traducirError } from '../../../shared/utils/TraducirError';
 import { GoogleButton } from './elements/GoogleButton';
+import { useInstallPrompt } from '../../../pwa/useInstallPrompt';
 import PersonRoundedIcon from '@mui/icons-material/PersonRounded';
 import PasswordRoundedIcon from '@mui/icons-material/PasswordRounded';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import VisibilityOffRoundedIcon from '@mui/icons-material/VisibilityOffRounded';
 import EmailRoundedIcon from '@mui/icons-material/EmailRounded';
 import TitleRoundedIcon from '@mui/icons-material/TitleRounded';
+import MenuRoundedIcon from '@mui/icons-material/MenuRounded';
+import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import MailOutlineRoundedIcon from '@mui/icons-material/MailOutlineRounded';
+import DownloadRoundedIcon from '@mui/icons-material/DownloadRounded';
 import SubjectRoundedIcon from '@mui/icons-material/SubjectRounded';
 import fondoVacas from '../../../assets/fondoLogin.jpg';
 import logo from '../../../assets/CarniSoftLogoSolo.png';
@@ -37,6 +61,10 @@ export const Login = () => {
     const [showPasswordAgain, setShowPasswordAgain] = useState(false);
     const { showSnackbar } = useSnackbar();
     const navigate = useNavigate();
+    const { puedeInstalar, instalar } = useInstallPrompt();
+
+    // Variables para el menu en pantallas chicas del appbar
+    const [drawerAbierto, setDrawerAbierto] = useState(false);
 
     //Acá es donde se cambia el estado de si es login o register lo que se renderiza en pantalla
     const handleIsRegister = () => {
@@ -143,6 +171,15 @@ export const Login = () => {
         showSnackbar('Consulta enviada con éxito', 'success');
     };
 
+    //Funciones del menu en el appbar de pantallas chicas
+    const cerrarDrawer = () => setDrawerAbierto(false);
+
+    const ejecutarDesdeDrawer = (accion: () => void) => {
+        setDrawerAbierto(false);
+        accion();
+    };
+
+
     const BoxTituloLlenarFormulario = ({ isMobile = false }) => (
         <Stack sx={{
             display: isMobile ? { xs: "flex", md: "none" } : { xs: "none", md: "flex" },
@@ -173,66 +210,196 @@ export const Login = () => {
                     py: { xs: 4, sm: 0 },
                 }}
             >
-                <AppBar
-                    elevation={0}
-                    sx={{
-                        backgroundColor: "#1c1c1c",
-                        backdropFilter: 'blur(16px)',
-                        boxShadow: 4,
-                        p: 0.35
-                    }}
-                >
-                    <Toolbar sx={{
-                        display: 'flex',
-                        minHeight: { xs: '55px', md: '64px' },
-                        flexDirection: 'row',
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        flexWrap: 'wrap',
-                        px: { xs: 1, md: 6 },
-                    }}>
-                        <Box
-                            component="img"
-                            alt="Imagen de abuelos"
-                            src={logo}
+                <>
+                    <AppBar
+                        position="fixed"
+                        elevation={0}
+                        sx={{
+                            backgroundColor: '#1c1c1c',
+                            backdropFilter: 'blur(16px)',
+                            boxShadow: 4,
+                            p: 0.35,
+                        }}
+                    >
+                        <Toolbar
                             sx={{
-                                position: 'relative',
-                                right: '40px',
-                                width: "fit-content",
-                                height: { xs: "55px", md: "55px" },
-                            }}>
-                        </Box>
-                        <Box>
-                            <Button
-                                size='medium'
-                                onClick={irAQueEs}
+                                display: 'flex',
+                                minHeight: { xs: '55px', md: '64px' },
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                                px: { xs: 1.5, md: 5 },
+                            }}
+                        >
+                            <Box
+                                component="img"
+                                alt="Logo CarniSoft"
+                                src={logo}
                                 sx={{
-                                    color: "#ffffff",
-                                    textTransform: "none",
-                                    px: { xs: 0.8, md: 1.2 },
-                                    mr: 1,
+                                    position: 'relative',
+                                    right: { xs: 0, md: '40px' },
+                                    width: 'fit-content',
+                                    height: '55px',
+                                    flexShrink: 0,
+                                }}
+                            />
+
+                            {/* Escritorio */}
+                            <Box sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center', gap: 1 }}>
+                                <Button
+                                    size="medium"
+                                    onClick={irAQueEs}
+                                    sx={{
+                                        color: '#ffffff',
+                                        textTransform: 'none',
+                                        px: 1.2,
+                                        borderRadius: 3,
+                                        '&:hover': { backgroundColor: '#454546' },
+                                    }}
+                                >
+                                    ¿Qué es CarniSoft?
+                                </Button>
+                                <Button
+                                    size="medium"
+                                    onClick={irAconsultas}
+                                    sx={{
+                                        color: '#ffffff',
+                                        textTransform: 'none',
+                                        px: 1.2,
+                                        mr: 1,
+                                        borderRadius: 3,
+                                        '&:hover': { backgroundColor: '#454546' },
+                                    }}
+                                >
+                                    Contacto
+                                </Button>
+                                {puedeInstalar && (
+                                    <Button
+                                        variant="contained"
+                                        onClick={() => instalar()}
+                                        sx={{
+                                            flexShrink: 0,
+                                            whiteSpace: 'nowrap',
+                                            borderRadius: 3,
+                                            fontWeight: 600,
+                                            textTransform: 'none',
+                                            fontSize: '0.95rem',
+                                            boxShadow: '0 0 16px rgba(252, 0, 0, 0.35)',
+                                            transition: 'box-shadow 0.25s ease, transform 0.2s ease',
+                                            '&:hover': {
+                                                boxShadow: '0 0 22px rgba(252, 0, 0, 0.5)',
+                                                transform: 'translateY(-1px)',
+                                            },
+                                        }}
+                                    >
+                                        Descarga la app
+                                    </Button>
+                                )}
+                            </Box>
+
+                            {/* Celular: abre Top Drawer */}
+                            <IconButton
+                                size="large"
+                                edge="end"
+                                aria-label="abrir menú"
+                                onClick={() => setDrawerAbierto(true)}
+                                sx={{
+                                    display: { xs: 'flex', md: 'none' },
+                                    color: '#ffffff',
                                     borderRadius: 3,
-                                    "&:hover": { backgroundColor: "#454546" },
                                 }}
                             >
-                                ¿Qué es CarniSoft?
-                            </Button>
+                                <MenuRoundedIcon />
+                            </IconButton>
+                        </Toolbar>
+                    </AppBar>
+
+                    <Drawer
+                        anchor="top"
+                        open={drawerAbierto}
+                        onClose={cerrarDrawer}
+                        slotProps={{
+                            backdrop: {
+                                sx: { backgroundColor: 'rgba(0, 0, 0, 0.65)', backdropFilter: 'blur(3px)' },
+                            },
+                            paper: {
+                                sx: {
+                                    backgroundColor: '#00000000',
+                                    color: '#ffffff',
+                                    borderBottomLeftRadius: 20,
+                                    borderBottomRightRadius: 20,
+                                    borderBottom: '1px solid #303030',
+                                    boxShadow: '0 14px 36px rgba(0, 0, 0, 0.65)',
+                                    px: 2,
+                                    pt: 1,
+                                    pb: 2.5,
+                                },
+                            },
+                        }}
+                    >
+                        <Box
+                            sx={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'flex-end',
+                                minHeight: 52,
+                                px: 0,
+                            }}
+                        >
+                           
+                            <IconButton
+                                onClick={cerrarDrawer}
+                                aria-label="cerrar menú"
+                                sx={{ color: '#ffffff', borderRadius: 3 }}
+                            >
+                                <CloseRoundedIcon />
+                            </IconButton>
+                        </Box>
+
+                        <Divider sx={{ borderColor: '#b8b8b8', my: 1 }} />
+
+                        <List disablePadding sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+                            <ListItemButton
+                                onClick={() => ejecutarDesdeDrawer(irAQueEs)}
+                                sx={{ borderRadius: 3, py: 1.25 }}
+                            >
+                                <ListItemIcon sx={{ minWidth: 38, color: '#d4d4d4' }}>
+                                    <InfoOutlinedIcon fontSize="small" />
+                                </ListItemIcon>
+                                <ListItemText primary="¿Qué es CarniSoft?" />
+                            </ListItemButton>
+
+                            <ListItemButton
+                                onClick={() => ejecutarDesdeDrawer(irAconsultas)}
+                                sx={{ borderRadius: 3, py: 1.25 }}
+                            >
+                                <ListItemIcon sx={{ minWidth: 38, color: '#d4d4d4' }}>
+                                    <MailOutlineRoundedIcon fontSize="small" />
+                                </ListItemIcon>
+                                <ListItemText primary="Contacto" />
+                            </ListItemButton>
+                        </List>
+
+                       
                             <Button
-                                size='medium'
-                                onClick={irAconsultas}
+                                fullWidth
+                                variant="contained"
+                                startIcon={<DownloadRoundedIcon />}
+                                onClick={() => ejecutarDesdeDrawer(() => instalar())}
                                 sx={{
-                                    color: "#ffffff",
-                                    textTransform: "none",
-                                    mr: { xs: 0, sm: 1, md: 2 },
+                                    mt: 2,
+                                    py: 1.2,
                                     borderRadius: 3,
-                                    "&:hover": { backgroundColor: "#454546" },
+                                    fontWeight: 600,
+                                    textTransform: 'none',
+                                    boxShadow: '0 0 16px rgba(252, 0, 0, 0.35)',
                                 }}
                             >
-                                Contacto
+                                Descarga la app
                             </Button>
-                        </Box>
-                    </Toolbar>
-                </AppBar>
+                        
+                    </Drawer>
+                </>
+                <Toolbar sx={{ minHeight: { xs: "10px", sm: "80px", md: "10px" } }} />
                 <Box
                     sx={{
                         display: "flex",
@@ -292,7 +459,7 @@ export const Login = () => {
                             p: { xs: 3, sm: 4 },
                             backgroundColor: "transparent",
                             backgroundImage: 'radial-gradient(ellipse at top right, #ef44441f, transparent 100%)',
-                            borderRadius: {xs: 4},
+                            borderRadius: { xs: 4 },
                         }}
                     >
                         <Box sx={{ width: "100%", maxWidth: 360 }}>

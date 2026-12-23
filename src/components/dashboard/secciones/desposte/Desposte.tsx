@@ -52,6 +52,7 @@ import FirstPageIcon from '@mui/icons-material/FirstPage';
 import KeyboardArrowLeft from '@mui/icons-material/KeyboardArrowLeft';
 import KeyboardArrowRight from '@mui/icons-material/KeyboardArrowRight';
 import LastPageIcon from '@mui/icons-material/LastPage';
+import { CampoNumerico } from "../../../../shared/components/CampoNumerico";
 
 interface DesposteProps {
   onGuardar?: (cortes: CortesNuevos[]) => void;
@@ -158,7 +159,9 @@ const Desposte: React.FC<DesposteProps> = () => {
     n.toLocaleString("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 });
   const aMilesimas = (n: number) => Math.round(n * 1000);
   const totalKgAsignados = cortes.reduce((sum, c) => sum + (c.kg || 0), 0);
-  const todoAsignado = aMilesimas(totalKgAsignados) === aMilesimas(pesoTotal);
+  const hayRes = !!resActual && pesoTotal > 0;
+  const todoAsignado = hayRes && aMilesimas(totalKgAsignados) >= aMilesimas(pesoTotal);
+
   const excedePeso = aMilesimas(totalKgAsignados) > aMilesimas(pesoTotal);
   const mermaKg = Math.max(aMilesimas(pesoTotal) - aMilesimas(totalKgAsignados), 0) / 1000;
   //const mermaPct = pesoTotal > 0 ? (mermaKg / pesoTotal) * 100 : 0;
@@ -246,7 +249,8 @@ const Desposte: React.FC<DesposteProps> = () => {
 
   const resYaDespostada = resActual ?
     reses.find(r => r.id === resActual.id)?.despostada ?? false
-    : false
+    : false;
+  const mostrarCompleto = hayRes && (todoAsignado || resYaDespostada);
 
   useEffect(() => {
     if (resActual) {
@@ -547,6 +551,7 @@ const Desposte: React.FC<DesposteProps> = () => {
                 ) : (
                   resesPaginadas.map((r) => {
                     const totalCorte = r.peso_total * r.precio_kg;
+                    console.log('desposte item:', r.id, r.fecha_compra, r.fecha_compra);
                     return (
                       <TableRow
                         key={r.id}
@@ -867,22 +872,18 @@ const Desposte: React.FC<DesposteProps> = () => {
               Kilos asignados
             </Typography>
             {loadingCortes ? (
-              <CircularProgress
-                size={20}
-                sx={{
-                  color: '#ffffff',
-                  marginTop: '1px',
-                }}
-              />
+              <CircularProgress size={20} sx={{ color: '#ffffff', marginTop: '1px' }} />
+            ) : !hayRes ? (
+              <Typography fontWeight={700} sx={{ fontSize: '1.1rem', color: '#ffffff' }}>
+                -/-
+              </Typography>
             ) : (
               <Typography
                 fontWeight={700}
-                color={totalKgAsignados >= pesoTotal ? 'success.main' : '#e8f5e9'}
+                color={mostrarCompleto ? 'success.main' : '#e8f5e9'}
                 sx={{ fontSize: '1.1rem' }}
               >
-                {totalKgAsignados >= pesoTotal
-                  ? '¡Todo asignado!'
-                  : `${totalKgAsignados.toFixed(1)} kg`}
+                {mostrarCompleto ? '¡Todo asignado!' : `${totalKgAsignados.toFixed(1)} kg`}
               </Typography>
             )}
           </Paper>
@@ -914,14 +915,12 @@ const Desposte: React.FC<DesposteProps> = () => {
               Merma estimada
             </Typography>
             {loadingCortes ? (
-              <CircularProgress
-                size={22}
-                sx={{
-                  color: '#ffffff',
-                  marginTop: '1px',
-                }}
-              />
-            ) : totalKgAsignados >= pesoTotal ? (
+              <CircularProgress size={22} sx={{ color: '#ffffff', marginTop: '1px' }} />
+            ) : !hayRes ? (
+              <Typography fontWeight={700} sx={{ fontSize: '1.2rem', color: '#ffffff' }}>
+                -/-
+              </Typography>
+            ) : mostrarCompleto ? (
               <Typography fontWeight={700} color="success.main" sx={{ fontSize: '1.1rem' }}>
                 ¡Todo asignado!
               </Typography>
@@ -1067,7 +1066,7 @@ const Desposte: React.FC<DesposteProps> = () => {
                       <TableCell align="left" sx={{ minWidth: 170 }}>
                         <TextField
                           value={corte.nombre}
-                          disabled={resYaDespostada}
+                          disabled={resYaDespostada || !hayRes}
                           onChange={(e) => updateCorte(corte.id, 'nombre', e.target.value)}
                           placeholder="Nombre del corte"
                           size="small"
@@ -1085,14 +1084,12 @@ const Desposte: React.FC<DesposteProps> = () => {
                       </TableCell>
 
                       <TableCell align="center">
-                        <TextField
-                          type="number"
-                          value={corte.kg === 0 ? '' : corte.kg}
-                          disabled={resYaDespostada}
-                          onChange={(e) => {
-                            const valor = e.target.value;
-                            updateCorte(corte.id, 'kg', valor === '' ? 0 : parseFloat(valor));
-                          }}
+                        <CampoNumerico
+                          value={corte.kg}
+                          onChange={(_, numero) => updateCorte(corte.id, 'kg', numero)}
+                          maxEnteros={5}
+                          maxDecimales={3}
+                          disabled={resYaDespostada || !hayRes}
                           placeholder="0"
                           size="small"
                           sx={{
@@ -1109,9 +1106,7 @@ const Desposte: React.FC<DesposteProps> = () => {
                             input: {
                               endAdornment: (
                                 <InputAdornment position="end">
-                                  <Typography variant="caption" sx={{ color: '#9e9e9e' }}>
-                                    Kg
-                                  </Typography>
+                                  <Typography variant="caption" sx={{ color: '#9e9e9e' }}>Kg</Typography>
                                 </InputAdornment>
                               ),
                             },
@@ -1120,13 +1115,12 @@ const Desposte: React.FC<DesposteProps> = () => {
                       </TableCell>
 
                       <TableCell align="center">
-                        <TextField
-                          type="number"
-                          value={corte.precio_por_kg || ''}
-                          disabled={resYaDespostada}
-                          onChange={(e) =>
-                            updateCorte(corte.id, 'precio_por_kg', parseFloat(e.target.value) || 0)
-                          }
+                        <CampoNumerico
+                          value={corte.precio_por_kg}
+                          onChange={(_, numero) => updateCorte(corte.id, 'precio_por_kg', numero)}
+                          maxEnteros={6}
+                          maxDecimales={2}
+                          disabled={resYaDespostada || !hayRes}
                           placeholder="0"
                           size="small"
                           error={esPorDebajoCosto}
@@ -1148,13 +1142,12 @@ const Desposte: React.FC<DesposteProps> = () => {
                               },
                             },
                           }}
+
                           slotProps={{
                             input: {
                               startAdornment: (
                                 <InputAdornment position="start">
-                                  <Typography variant="caption" sx={{ color: '#9e9e9e' }}>
-                                    $
-                                  </Typography>
+                                  <Typography variant="caption" sx={{ color: '#9e9e9e' }}>$</Typography>
                                 </InputAdornment>
                               ),
                             },
@@ -1203,6 +1196,7 @@ const Desposte: React.FC<DesposteProps> = () => {
 
         <Box px={2.5} pt={1.5} sx={{ backgroundColor: '#171717' }}>
           <FormControlLabel
+            disabled={!hayRes}
             control={
               <Checkbox
                 checked={mermaVendible}
@@ -1217,7 +1211,7 @@ const Desposte: React.FC<DesposteProps> = () => {
               />
             }
             label={
-              <Typography variant="body2" sx={{ color: '#e0e0e0', fontWeight: 500 }}>
+              <Typography variant="body2" sx={{ color: '#b0b0b0', fontWeight: 500 }}>
                 Habilitar para cargar merma a vender
               </Typography>
             }
@@ -1338,13 +1332,12 @@ const Desposte: React.FC<DesposteProps> = () => {
           sx={{
             display: 'flex',
             flexDirection: 'row',
-            justifyContent: 'space-between',
+            justifyContent: 'space-around',
             alignItems: 'center',
             gap: { xs: 1, sm: 2 },
             minWidth: 0,
           }}
         >
-          {/* Columna izquierda: título, monto y ganancia/pérdida */}
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography
               variant="body2"
@@ -1398,8 +1391,7 @@ const Desposte: React.FC<DesposteProps> = () => {
             )}
           </Box>
 
-          {/* Indicador desktop en la misma línea */}
-          <Box sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center', flexShrink: 0 }}>
+          <Box sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
             <TextoDeDespotada isMobile={false} />
           </Box>
 

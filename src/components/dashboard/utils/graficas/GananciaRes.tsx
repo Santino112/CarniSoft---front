@@ -3,6 +3,7 @@ import { Box, Typography } from '@mui/material';
 import { BarChart } from '@mui/x-charts/BarChart';
 import { chartsTooltipClasses } from '@mui/x-charts/ChartsTooltip';
 
+
 interface Props {
   datos: { proveedor: string; fecha: string; ganancia: number }[];
 }
@@ -36,7 +37,7 @@ export const GananciaPorRes = ({ datos }: Props) => {
     observer.observe(el);
 
     return () => observer.disconnect();
-  }, []);
+  }, [datos.length > 0]);
 
   const dataset = [...datos]
     .sort((a, b) => a.fecha.localeCompare(b.fecha))
@@ -79,7 +80,6 @@ export const GananciaPorRes = ({ datos }: Props) => {
         </Typography>
       ) : (
         <>
-          {/* Leyenda personalizada: Ganancias (verde) y Pérdida (rojo) */}
           <Box
             sx={{
               display: 'flex',
@@ -204,6 +204,7 @@ export const GananciaPorRes = ({ datos }: Props) => {
                   '& .MuiChartsGrid-line': {
                     stroke: 'rgba(255,255,255,0.08)',
                   },
+                  '& svg': { touchAction: 'pan-x pan-y !important' },
                 }}
               />
             </Box>

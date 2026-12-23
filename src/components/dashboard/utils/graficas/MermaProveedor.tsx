@@ -43,7 +43,7 @@ export const MermaPorProveedor = ({ datos }: Props) => {
         Merma por proveedor
       </Typography>
       {!conMerma || conMerma.length === 0 ? (
-        <Typography variant='body1' sx={{textAlign: 'center'}}>Todavía no tenés reses despostadas para mostrar.</Typography>
+        <Typography variant='body1' sx={{textAlign: 'center'}}>Todavía no tenés mermas de despostes para mostrar.</Typography>
       ) : (
       <Box
         sx={{

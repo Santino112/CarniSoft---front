@@ -72,7 +72,7 @@ export const TopCortesPie = ({ cortes }: { cortes: TopCorte[] }) => {
         textAlign: 'center',
         minWidth: 0,
         p: { xs: 1.5 },
-        backgroundColor: '#181818',
+        backgroundColor: '#1c1c1c',
       }}
     >
       <Box sx={{

@@ -21,7 +21,6 @@ export const useNuevaRes = (onIniciarDesposte?: (data: ResData) => void) => {
         };
 
         setLoadingGuardarRes(true);
-        console.log('user:', user)
         const resultado = await nuevaResService(proveedor, fechaCompra, peso, precio, user.id);
 
         if (!resultado.success) {
