@@ -224,6 +224,8 @@ export const Login = () => {
                         <Toolbar
                             sx={{
                                 display: 'flex',
+                                flexWrap: 'nowrap',
+                                width: '100%',
                                 minHeight: { xs: '55px', md: '64px' },
                                 justifyContent: 'space-between',
                                 alignItems: 'center',
@@ -236,9 +238,12 @@ export const Login = () => {
                                 src={logo}
                                 sx={{
                                     position: 'relative',
-                                    right: { xs: 0, md: '40px' },
-                                    width: 'fit-content',
+                                    right: { xs: '42px', md: '40px' },
                                     height: '55px',
+                                    width: 'fit-content',
+                                    maxWidth: { xs: 120, sm: 180 },
+                                    objectFit: 'contain',
+                                    objectPosition: 'left center',
                                     flexShrink: 0,
                                 }}
                             />
@@ -295,8 +300,6 @@ export const Login = () => {
                                     </Button>
                                 )}
                             </Box>
-
-                            {/* Celular: abre Top Drawer */}
                             <IconButton
                                 size="large"
                                 edge="end"
@@ -306,6 +309,8 @@ export const Login = () => {
                                     display: { xs: 'flex', md: 'none' },
                                     color: '#ffffff',
                                     borderRadius: 3,
+                                    flexShrink: 0,
+                                    ml: 'auto',
                                 }}
                             >
                                 <MenuRoundedIcon />
@@ -345,7 +350,7 @@ export const Login = () => {
                                 px: 0,
                             }}
                         >
-                           
+
                             <IconButton
                                 onClick={cerrarDrawer}
                                 aria-label="cerrar menú"
@@ -379,24 +384,24 @@ export const Login = () => {
                             </ListItemButton>
                         </List>
 
-                       
-                            <Button
-                                fullWidth
-                                variant="contained"
-                                startIcon={<DownloadRoundedIcon />}
-                                onClick={() => ejecutarDesdeDrawer(() => instalar())}
-                                sx={{
-                                    mt: 2,
-                                    py: 1.2,
-                                    borderRadius: 3,
-                                    fontWeight: 600,
-                                    textTransform: 'none',
-                                    boxShadow: '0 0 16px rgba(252, 0, 0, 0.35)',
-                                }}
-                            >
-                                Descarga la app
-                            </Button>
-                        
+
+                        <Button
+                            fullWidth
+                            variant="contained"
+                            startIcon={<DownloadRoundedIcon />}
+                            onClick={() => ejecutarDesdeDrawer(() => instalar())}
+                            sx={{
+                                mt: 2,
+                                py: 1.2,
+                                borderRadius: 3,
+                                fontWeight: 600,
+                                textTransform: 'none',
+                                boxShadow: '0 0 16px rgba(252, 0, 0, 0.35)',
+                            }}
+                        >
+                            Descarga la app
+                        </Button>
+
                     </Drawer>
                 </>
                 <Toolbar sx={{ minHeight: { xs: "10px", sm: "80px", md: "10px" } }} />
@@ -861,7 +866,7 @@ export const Login = () => {
                     flexDirection: 'column',
                     alignItems: "center",
                     justifyContent: "center",
-                    minHeight: "50dvh",
+                    minHeight: {xs: '100dvh', sm: '50dvh'},
                     width: "100%",
                     backgroundColor: "transparent",
                     backgroundImage: 'radial-gradient(ellipse at bottom left, #ef44441f, transparent 100%)',
@@ -1000,7 +1005,7 @@ export const Login = () => {
                                 },
                             }}
                         />
-                        <Button variant='contained' type='submit' fullWidth disabled={isLoadingConsulta} sx={{ py: 1, borderRadius: 3, mb: { xs: 2 }, textTransform: 'none', fontSize: '1rem' }}>
+                        <Button variant='contained' type='submit' fullWidth disabled={isLoadingConsulta} sx={{ py: 1, borderRadius: 3, mb: { xs: 0 }, textTransform: 'none', fontSize: '1rem' }}>
                             {isLoadingConsulta ? (
                                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
                                     <CircularProgress
