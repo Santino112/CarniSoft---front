@@ -58,7 +58,7 @@ const Estadisticas = () => {
                         <AssessmentRoundedIcon fontSize="medium" sx={{ mr: 1, color: '#a5d6a7' }} />
                         Estadisticas
                     </Typography>
-                    <Typography variant="body2" sx={{ color: '#b0b0b0', mt: 0.35 }}>
+                    <Typography variant="body2" sx={{ color: '#ffffff', mt: 0.35 }}>
                         Llevá un control más exhaustivo de tu negocio
                     </Typography>
                 </Box>
